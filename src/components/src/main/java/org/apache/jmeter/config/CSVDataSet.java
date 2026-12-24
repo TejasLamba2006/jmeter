@@ -243,6 +243,25 @@ public class CSVDataSet extends ConfigTestElement
     }
 
     /**
+     * @return a clone of this CSV data set
+     */
+    @Override
+    public Object clone() {
+        CSVDataSet clone = (CSVDataSet) super.clone();
+        clone.filename = filename;
+        clone.fileEncoding = fileEncoding;
+        clone.variableNames = variableNames;
+        clone.delimiter = delimiter;
+        clone.quoted = quoted;
+        clone.recycle = recycle;
+        clone.stopThread = stopThread;
+        clone.shareMode = shareMode;
+        clone.ignoreFirstLine = ignoreFirstLine;
+        clone.firstLineIsNames = firstLineIsNames;
+        return clone;
+    }
+
+    /**
      * @param filename
      *            The filename to set.
      */

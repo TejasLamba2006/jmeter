@@ -23,11 +23,13 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.IOException;
 
+import org.apache.jmeter.engine.TreeCloner;
 import org.apache.jmeter.junit.JMeterTestCase;
 import org.apache.jmeter.services.FileServer;
 import org.apache.jmeter.threads.JMeterContext;
 import org.apache.jmeter.threads.JMeterContextService;
 import org.apache.jmeter.threads.JMeterVariables;
+import org.apache.jorphan.collections.ListedHashTree;
 import org.apache.jorphan.test.JMeterSerialTest;
 import org.apache.jorphan.util.JMeterStopThreadException;
 import org.junit.jupiter.api.AfterEach;
@@ -206,6 +208,36 @@ public class TestCVSDataSet extends JMeterTestCase implements JMeterSerialTest {
             fail("Expected JMeterStopThreadException");
         } catch (JMeterStopThreadException expected) {
         }
+    }
+
+    @Test
+    public void testClonePreservesConfiguration() {
+        CSVDataSet csv = new CSVDataSet();
+        csv.setFilename("D:\\work\\user.csv");
+        csv.setFileEncoding("UTF-8");
+        csv.setVariableNames("username,password");
+        csv.setDelimiter(",");
+        csv.setQuotedData(true);
+        csv.setRecycle(false);
+        csv.setStopThread(true);
+        csv.setShareMode("all");
+        csv.setIgnoreFirstLine(true);
+
+        ListedHashTree tree = new ListedHashTree();
+        tree.add(csv);
+        TreeCloner cloner = new TreeCloner();
+        tree.traverse(cloner);
+
+        CSVDataSet cloned = (CSVDataSet) cloner.getClonedTree().getArray()[0];
+        assertEquals(csv.getFilename(), cloned.getFilename());
+        assertEquals(csv.getFileEncoding(), cloned.getFileEncoding());
+        assertEquals(csv.getVariableNames(), cloned.getVariableNames());
+        assertEquals(csv.getDelimiter(), cloned.getDelimiter());
+        assertEquals(csv.getQuotedData(), cloned.getQuotedData());
+        assertEquals(csv.getRecycle(), cloned.getRecycle());
+        assertEquals(csv.getStopThread(), cloned.getStopThread());
+        assertEquals(csv.getShareMode(), cloned.getShareMode());
+        assertEquals(csv.isIgnoreFirstLine(), cloned.isIgnoreFirstLine());
     }
 
     private static CSVDataSet initCSV(){
